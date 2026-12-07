@@ -103,7 +103,7 @@ function varHTML(p, ctx){
 }
 function priceHTML(p){
   return p.price!=null
-    ? `<span class="price">${p.oldPrice>p.price?`<s>${brl(p.oldPrice)}</s>`:""}${brl(p.price)}</span>${p.oldPrice>p.price?`<span class="save">Economize ${brl(p.oldPrice-p.price)}${offPct(p)>=5?` (−${offPct(p)}%)`:""}</span>`:""}`
+    ? `<span class="price">${p.oldPrice>p.price?`<s>${brl(p.oldPrice)}</s>`:""}${brl(p.price)}</span>${p.oldPrice>p.price?`<span class="save">Economize ${brl(p.oldPrice-p.price)}</span>`:""}`
     : `<span class="price ask">Preço sob consulta</span>`;
 }
 function buyHTML(p, ctx="c"){
@@ -120,7 +120,7 @@ function orderMsg(){
   const known = ids.every(k=>P(k).price!=null);
   const sum = ids.reduce((s,k)=>s+(P(k).price||0)*cart[k],0);
   const lines = ids.map(k=>{ const p=P(k), o=optOf(p,k); return `• ${cart[k]}x ${p.name}${o?` — ${o.msg || `${p.variants.label.toLowerCase()} ${o.name}`}${p.variants.note?` (${p.variants.note})`:""}`:""}${p.items||p.variants||!p.brand||p.name.includes(p.brand)?"":` (${p.brand})`}${p.price!=null?` — ${brl(p.price*cart[k])}`:""}${p.items?`\n   (${p.items.filter(byId).map(i=>byId(i).name).join(" + ")})`:""}`; });
-  return `Olá, Ouse Mais! Montei este pedido pelo catálogo${BF?` na ${CAMP.nome}`:""}:\n\n${lines.join("\n")}${known&&ids.length?`\n\nTotal: ${brl(sum)}${saved>=1?` (economia de ${brl(saved)})`:""}`:""}\n\n${known?"Podem me passar as informações de pagamento para eu finalizar?":"Podem me confirmar os valores e as informações de pagamento?"}`;
+  return `Olá, Ouse Mais! Montei este pedido pelo catálogo${BF?` na ${CAMP.nome}`:""}:\n\n${lines.join("\n")}${known&&ids.length?`\n\nTotal: ${brl(sum)}`:""}\n\n${known?"Podem me passar as informações de pagamento para eu finalizar?":"Podem me confirmar os valores e as informações de pagamento?"}`;
 }
 
 /* ---------- Galeria de fotos e vídeos ---------- */
@@ -179,13 +179,10 @@ function wireGals(root){
 function tagsHTML(p){
   const t = [];
   if (p.soldOut) t.push(`<span class="tag out">Esgotado</span>`);
-  else if (p.qty>0 && p.qty<=3 && !p.items) t.push(`<span class="tag last">${p.qty===1?"Só resta 1":`Só restam ${p.qty}`}</span>`);
   else if (p.lastUnits) t.push(`<span class="tag last">Últimas unidades</span>`);
   if (TOP.has(p.id)) t.push(`<span class="tag best">Mais vendido</span>`);
   if (p.tag) t.push(`<span class="tag${p.items?" kit":""}">${p.tag}</span>`);
-  if (!p.soldOut && offPct(p)>=5) t.unshift(`<span class="tag off">−${offPct(p)}%</span>`);
-  // no máximo dois selos por foto (desconto e estoque vêm primeiro)
-  return t.length ? `<div class="tags">${t.slice(0,2).join("")}</div>` : "";
+  return t.length ? `<div class="tags">${t.join("")}</div>` : "";
 }
 
 /* ---------- Listas e ordenação ---------- */
@@ -634,7 +631,7 @@ function renderCart(){
   const known = ids.every(k=>P(k).price!=null);
   const sum = ids.reduce((s,k)=>s+(P(k).price||0)*cart[k],0);
   const saved = savedOf(ids);
-  $("c-total").innerHTML = known ? `<span>Total</span><b>${brl(sum)}</b>${saved>=1?`<small class="saved">Você está economizando ${brl(saved)}${BF?` na ${CAMP.nome}`:""}</small>`:""}` : "";
+  $("c-total").innerHTML = known ? `<span>Total</span><b>${brl(sum)}</b>` : "";
   $("c-total").hidden = !known;
   const ent = ENTREGA, lines = [];
   if (ent.pag) lines.push(`Pagamento: ${ent.pag}${ent.parc?` (${ent.parc})`:""}.`);
