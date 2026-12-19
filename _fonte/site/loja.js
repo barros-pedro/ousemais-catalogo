@@ -179,6 +179,7 @@ function wireGals(root){
 function tagsHTML(p){
   const t = [];
   if (p.soldOut) t.push(`<span class="tag out">Esgotado</span>`);
+  else if (p.qty>0 && p.qty<=3 && !p.items) t.push(`<span class="tag last">${p.qty===1?"Só resta 1":`Só restam ${p.qty}`}</span>`);
   else if (p.lastUnits) t.push(`<span class="tag last">Últimas unidades</span>`);
   if (TOP.has(p.id)) t.push(`<span class="tag best">Mais vendido</span>`);
   if (p.tag) t.push(`<span class="tag${p.items?" kit":""}">${p.tag}</span>`);
